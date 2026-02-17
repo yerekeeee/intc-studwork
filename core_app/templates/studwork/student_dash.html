@@ -1,0 +1,44 @@
+{% extends 'studwork/base.html' %}
+
+{% block content %}
+<h2 class="h4 mb-3">Доступные задания</h2>
+
+<div class="gh-card">
+    <div class="list-group list-group-flush">
+        {% for assignment in assignments %}
+        <div class="list-group-item py-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">
+                    <i class="bi bi-journal-code text-muted me-2"></i>
+                    {{ assignment.subject.title }}: {{ assignment.title }}
+                </h5>
+                {% if assignment.id in submitted_assignment_ids %}
+                    <span class="badge rounded-pill bg-success text-white"><i class="bi bi-check-circle"></i> Сдано</span>
+                {% else %}
+                    {% if assignment.is_past_due and not assignment.allow_late_submissions %}
+                        <span class="badge rounded-pill bg-danger"><i class="bi bi-x-circle"></i> Просрочено</span>
+                    {% else %}
+                        <span class="badge rounded-pill bg-warning text-dark"><i class="bi bi-clock"></i> Ожидает сдачи</span>
+                    {% endif %}
+                {% endif %}
+            </div>
+            
+            <p class="text-muted small mb-3">{{ assignment.description|truncatewords:20 }}</p>
+            
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-muted">
+                    <i class="bi bi-calendar-event"></i> Дедлайн: {{ assignment.deadline|date:"d.m.Y H:i"|default:"Нет" }}
+                </span>
+                <a href="{% url 'submit_assignment' assignment.id %}" class="btn btn-sm btn-gh-secondary">
+                    Перейти к заданию
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-center py-5 text-muted">
+            Для вашей группы пока нет заданий. Отдыхайте! ☕
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

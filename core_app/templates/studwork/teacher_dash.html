@@ -1,0 +1,41 @@
+{% extends 'studwork/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4">Ваши предметы</h2>
+</div>
+
+{% for subject in subjects %}
+<div class="gh-card mb-4">
+    <div class="gh-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-journal-bookmark me-2 text-muted"></i>{{ subject.title }}</span>
+        <a href="{% url 'create_assignment' subject.id %}" class="btn btn-sm btn-gh-primary">
+            <i class="bi bi-plus-lg"></i> Новое задание
+        </a>
+    </div>
+    <div class="list-group list-group-flush">
+        {% for assignment in subject.assignments.all %}
+        <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+            <div>
+                <a href="{% url 'view_submissions' assignment.id %}" class="fw-bold fs-5">{{ assignment.title }}</a>
+                <div class="text-muted small mt-1">
+                    Дедлайн: {{ assignment.deadline|date:"d M Y, H:i"|default:"Без дедлайна" }}
+                </div>
+            </div>
+            <div>
+                <a href="{% url 'view_submissions' assignment.id %}" class="btn btn-sm btn-gh-secondary">
+                    Проверить работы
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted text-center py-4">
+            Заданий пока нет.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">У вас пока нет прикрепленных предметов.</div>
+{% endfor %}
+{% endblock %}

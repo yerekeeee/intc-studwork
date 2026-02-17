@@ -1,0 +1,105 @@
+{% extends 'studwork/base.html' %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'dashboard' %}" class="text-muted small">
+        <i class="bi bi-arrow-left"></i> Назад к заданиям
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="gh-card mb-4 shadow-sm">
+            <div class="gh-card-header d-flex justify-content-between align-items-center">
+                <h3 class="h5 mb-0">
+                    <i class="bi bi-journal-text me-2 text-muted"></i>{{ assignment.title }} 
+                    <span class="text-muted fw-normal fs-6 ms-1">({{ assignment.subject.title }})</span>
+                </h3>
+                {% if assignment.deadline %}
+                    <span class="badge bg-secondary fw-normal">
+                        <i class="bi bi-calendar-event"></i> Дедлайн: {{ assignment.deadline|date:"d M Y, H:i" }}
+                    </span>
+                {% endif %}
+            </div>
+            
+            <div class="p-4 border-bottom" style="background-color: #fff; font-size: 15px;">
+                {{ assignment.description|linebreaks }}
+            </div>
+
+            <div class="p-4" style="background-color: #f6f8fa;">
+                {% if existing_sub and existing_sub.teacher_grade is not None %}
+                    <div class="alert alert-success border-success mb-4 shadow-sm">
+                        <h5 class="alert-heading fs-6 fw-bold mb-2">
+                            <i class="bi bi-check-circle-fill me-2"></i>Работа проверена!
+                        </h5>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="text-muted small me-2">Оценка преподавателя:</span>
+                            <strong class="fs-5">{{ existing_sub.teacher_grade }} / 100</strong>
+                        </div>
+                        {% if existing_sub.teacher_comment %}
+                            <div class="bg-white p-2 border rounded small text-dark">
+                                <strong>Комментарий:</strong> {{ existing_sub.teacher_comment }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if can_submit %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Ссылка на репозиторий GitHub <span class="text-danger">*</span></label>
+                            <input type="url" name="github_url" class="form-control" 
+                                   placeholder="https://github.com/username/repository" 
+                                   value="{{ existing_sub.github_url|default:'' }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Ссылка на PythonAnywhere (Демо)</label>
+                            <input type="url" name="demo_url" class="form-control" 
+                                   placeholder="https://username.pythonanywhere.com" 
+                                   value="{{ existing_sub.demo_url|default:'' }}">
+                            <div class="form-text text-muted" style="font-size: 12px;">Оставьте пустым, если демо не требуется.</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold small">Ожидаемая оценка (0-100) <span class="text-danger">*</span></label>
+                                <input type="number" name="expected_score" class="form-control" 
+                                       min="0" max="100" 
+                                       value="{{ existing_sub.expected_score|default:'' }}" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small">Комментарий к работе (необязательно)</label>
+                            <textarea name="comment" class="form-control" rows="3" 
+                                      placeholder="Напишите, если хотите что-то добавить (например, что было сложно или что не успели доделать)...">{{ existing_sub.comment|default:'' }}</textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-gh-primary w-100">
+                            <i class="bi bi-cloud-arrow-up me-2"></i>
+                            {% if existing_sub %}Обновить отправленное решение{% else %}Отправить решение на проверку{% endif %}
+                        </button>
+                    </form>
+
+                {% else %}
+                    <div class="alert alert-danger text-center mb-0 border-danger shadow-sm">
+                        <h5 class="alert-heading fs-6 fw-bold mb-2">
+                            <i class="bi bi-exclamation-octagon-fill me-2"></i>Время вышло!
+                        </h5>
+                        <p class="mb-0 small">Дедлайн для сдачи этого задания истек. Загрузка новых решений закрыта.</p>
+                        
+                        {% if existing_sub %}
+                            <hr class="my-3">
+                            <div class="text-start small">
+                                <span class="text-muted d-block mb-1">Ваше последнее сохраненное решение:</span>
+                                <a href="{{ existing_sub.github_url }}" target="_blank" class="fw-bold text-danger text-break">
+                                    <i class="bi bi-github"></i> {{ existing_sub.github_url }}
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

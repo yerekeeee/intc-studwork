@@ -1,0 +1,72 @@
+{% extends 'studwork/base.html' %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'dashboard' %}" class="text-muted small">
+        <i class="bi bi-arrow-left"></i> Назад к панели предметов
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="gh-card mb-4 shadow-sm">
+            <div class="gh-card-header d-flex align-items-center">
+                <h3 class="h5 mb-0">
+                    <i class="bi bi-plus-square me-2 text-muted"></i>Новое задание: {{ subject.title }}
+                </h3>
+            </div>
+            
+            <div class="card-body p-4" style="background-color: #fff;">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">{{ form.title.label }} <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">{{ form.description.label }} <span class="text-danger">*</span></label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">{{ form.groups.label }} <span class="text-danger">*</span></label>
+                            {{ form.groups }}
+                            <div class="form-text text-muted" style="font-size: 12px;">
+                                Зажмите Ctrl (или Cmd) для множественного выбора
+                            </div>
+                            {% if form.groups.errors %}<div class="text-danger small mt-1">{{ form.groups.errors }}</div>{% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">{{ form.deadline.label }}</label>
+                            {{ form.deadline }}
+                            <div class="form-text text-muted" style="font-size: 12px;">Оставьте пустым, если задание без срока.</div>
+                            {% if form.deadline.errors %}<div class="text-danger small mt-1">{{ form.deadline.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="form-check mb-4 d-flex align-items-center">
+                        {{ form.allow_late_submissions }}
+                        <label class="form-check-label ms-2 fw-bold small" for="{{ form.allow_late_submissions.id_for_label }}">
+                            {{ form.allow_late_submissions.label }}
+                        </label>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-gh-primary">
+                            <i class="bi bi-plus-circle me-1"></i> Создать задание
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'studwork/base.html' %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'dashboard' %}" class="text-muted small"><i class="bi bi-arrow-left"></i> Назад к предметам</a>
+</div>
+
+<h2 class="h4 mb-3">{{ assignment.title }} <span class="text-muted">({{ assignment.subject.title }})</span></h2>
+
+<div class="gh-card">
+    <div class="gh-card-header">Сданные работы студентов</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light text-muted small">
+                <tr>
+                    <th class="ps-3">Студент</th>
+                    <th>Группа</th>
+                    <th>Ожидает баллов</th>
+                    <th>Оценка препода</th>
+                    <th>Дата сдачи</th>
+                    <th class="text-end pe-3">Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in submissions %}
+                <tr>
+                    <td class="ps-3 fw-bold">{{ sub.student.get_full_name|default:sub.student.username }}</td>
+                    <td><span class="badge bg-secondary">{{ sub.student.profile.group.name }}</span></td>
+                    <td>{{ sub.expected_score }} / 100</td>
+                    <td>
+                        {% if sub.teacher_grade is not None %}
+                            <strong class="text-success">{{ sub.teacher_grade }}</strong>
+                        {% else %}
+                            <span class="text-warning"><i class="bi bi-hourglass-split"></i> Не проверено</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted">{{ sub.submitted_at|date:"d.m.Y H:i" }}</td>
+                    <td class="text-end pe-3">
+                        <a href="{% url 'grade_submission' sub.id %}" class="btn btn-sm btn-gh-secondary">
+                            {% if sub.teacher_grade is not None %}Изменить{% else %}Оценить{% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">Пока никто не сдал работу.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
